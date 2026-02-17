@@ -29,12 +29,23 @@ function App() {
   const [streamUrl, setStreamUrl] = useState('')
   const [isBroadcasting, setIsBroadcasting] = useState(false)
   const [notifications, setNotifications] = useState([])
+  const [connectionModal, setConnectionModal] = useState(null)
+  const [user, setUser] = useState({
+    name: 'Commander X',
+    email: 'commander@quantum.net',
+    tier: 'Premium',
+    bio: 'Fluxo quântico de alta performance.',
+    avatar: null
+  })
+
+  const [isProfileCreated, setIsProfileCreated] = useState(true) // Start true for demo, but can toggle
+
   const [platforms, setPlatforms] = useState([
-    { id: 'youtube', name: 'YouTube', icon: Youtube, connected: true, active: true },
-    { id: 'twitch', name: 'Twitch', icon: Twitch, connected: true, active: true },
-    { id: 'facebook', name: 'Facebook', icon: Facebook, connected: true, active: false },
-    { id: 'x', name: 'X / Twitter', icon: XIcon, connected: true, active: true },
-    { id: 'instagram', name: 'Instagram', icon: Instagram, connected: false, active: false },
+    { id: 'youtube', name: 'YouTube', icon: Youtube, connected: true, active: true, username: '@QuantumStudio' },
+    { id: 'twitch', name: 'Twitch', icon: Twitch, connected: true, active: true, username: 'Quantum_Live' },
+    { id: 'facebook', name: 'Facebook', icon: Facebook, connected: true, active: false, username: 'QuantumFB' },
+    { id: 'x', name: 'X / Twitter', icon: XIcon, connected: true, active: true, username: '@QuantumStream' },
+    { id: 'instagram', name: 'Instagram', icon: Instagram, connected: false, active: false, username: '' },
   ])
 
   const addNotification = (text, type = 'info') => {
@@ -57,14 +68,28 @@ function App() {
 
   const connectPlatform = (id) => {
     const platform = platforms.find(p => p.id === id)
-    addNotification(`A ligar ao ${platform.name}...`, 'info')
+    setConnectionModal(platform)
+  }
+
+  const confirmConnection = (username) => {
+    if (!username) return addNotification('Por favor, insira o seu utilizador!', 'error')
+
+    const pId = connectionModal.id
+    setConnectionModal(null)
+    addNotification(`A autenticar no ${connectionModal.name}...`, 'info')
 
     setTimeout(() => {
       setPlatforms(platforms.map(p =>
-        p.id === id ? { ...p, connected: true, active: true } : p
+        p.id === pId ? { ...p, connected: true, active: true, username } : p
       ))
-      addNotification(`${platform.name} ligado com sucesso!`, 'success')
-    }, 1500)
+      addNotification(`${connectionModal.name} sincronizado com sucesso!`, 'success')
+    }, 2000)
+  }
+
+  const handleProfileSave = (e) => {
+    e.preventDefault()
+    setIsProfileCreated(true)
+    addNotification('Perfil atualizado com sucesso!', 'success')
   }
 
   const isValidUrl = (url) => {
@@ -99,21 +124,74 @@ function App() {
   const renderContent = () => {
     switch (activeTab) {
       case 'perfil':
-        return (
-          <div className="glass" style={{ padding: '2rem', textAlign: 'center' }}>
-            <div className="user-avatar-large neon-border" style={{ margin: '0 auto 1.5rem', width: '100px', height: '100px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-card)' }}>
-              <User size={64} color="var(--primary-neon)" />
+        if (!isProfileCreated) {
+          return (
+            <div className="glass" style={{ padding: '2.5rem', maxWidth: '600px', margin: '0 auto' }}>
+              <h2 className="neon-text" style={{ marginBottom: '1.5rem' }}>Criar Perfil de Comandante</h2>
+              <form onSubmit={handleProfileSave} style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
+                <div className="form-group">
+                  <label>NOME DE EXIBIÇÃO</label>
+                  <input type="text" className="input-futuristic" required defaultValue={user.name} />
+                </div>
+                <div className="form-group">
+                  <label>EMAIL QUÂNTICO</label>
+                  <input type="email" className="input-futuristic" required defaultValue={user.email} />
+                </div>
+                <div className="form-group">
+                  <label>BIO / DESCRIÇÃO</label>
+                  <textarea className="input-futuristic" rows="3" defaultValue={user.bio}></textarea>
+                </div>
+                <button type="submit" className="btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
+                  INICIALIZAR IDENTIDADE <CheckCircle2 size={18} />
+                </button>
+              </form>
             </div>
-            <h2 className="neon-text">Streamer Pro</h2>
-            <p style={{ color: 'var(--text-dim)' }}>Membro desde: Fevereiro 2024</p>
-            <div style={{ marginTop: '2rem', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1rem' }}>
-              <div className="glass" style={{ padding: '1rem' }}>
-                <h3 style={{ fontSize: '1.5rem' }}>1.2k</h3>
-                <span>Seguidores</span>
+          )
+        }
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+            <div className="glass" style={{ padding: '2rem', display: 'flex', gap: '3rem', alignItems: 'center' }}>
+              <div className="user-avatar-large neon-border">
+                <User size={64} color="var(--primary-neon)" />
               </div>
-              <div className="glass" style={{ padding: '1rem' }}>
-                <h3 style={{ fontSize: '1.5rem' }}>45h</h3>
-                <span>Tempo de Live</span>
+              <div style={{ flex: 1 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <div>
+                    <h2 className="neon-text" style={{ fontSize: '2rem' }}>{user.name}</h2>
+                    <p style={{ color: 'var(--secondary-neon)', fontWeight: '600' }}>{user.tier} Operative</p>
+                  </div>
+                  <button className="btn-secondary" onClick={() => setIsProfileCreated(false)} style={{ fontSize: '0.8rem', padding: '8px 16px', borderRadius: '8px' }}>EDITAR</button>
+                </div>
+                <p style={{ marginTop: '1rem', color: 'var(--text-dim)' }}>{user.bio}</p>
+              </div>
+            </div>
+
+            <div className="glass" style={{ padding: '2rem' }}>
+              <h3 className="neon-text" style={{ marginBottom: '1.5rem', fontSize: '1.2rem' }}>GESTÃO DE NODES DE ACESSO</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {platforms.map(p => (
+                  <div key={p.id} className="platform-manage-row glass">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', flex: 1 }}>
+                      <div className={`mini-icon-circle ${p.connected ? 'active' : ''}`}>
+                        <p.icon size={20} />
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: '700' }}>{p.name}</div>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>
+                          {p.connected ? `Ligado como ${p.username}` : 'Acesso não configurado'}
+                        </div>
+                      </div>
+                    </div>
+                    {p.connected ? (
+                      <button className="btn-disconnect" onClick={() => {
+                        setPlatforms(platforms.map(pl => pl.id === p.id ? { ...pl, connected: false, active: false } : pl))
+                        addNotification(`${p.name} desconectado.`, 'info')
+                      }}>DESLIGAR</button>
+                    ) : (
+                      <button className="btn-connect-small" onClick={() => connectPlatform(p.id)}>CONFIGURAR</button>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -267,6 +345,43 @@ function App() {
 
   return (
     <div className="app-container">
+      {/* Connection Modal */}
+      {connectionModal && (
+        <div className="modal-overlay">
+          <div className="modal-content glass neon-border">
+            <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
+              <div className="modal-icon-header">
+                <connectionModal.icon size={48} color="var(--primary-neon)" />
+              </div>
+              <h2 className="neon-text">CONFIGURAR NODE</h2>
+              <p style={{ fontSize: '0.9rem', color: 'var(--text-dim)' }}>Inicie a sincronização com o {connectionModal.name}</p>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
+              <div className="form-group">
+                <label>NOME DE UTILIZADOR / CANAL</label>
+                <input
+                  type="text"
+                  className="input-futuristic"
+                  placeholder="@seuusuario"
+                  id="modal-username"
+                />
+              </div>
+              <div style={{ display: 'flex', gap: '1rem' }}>
+                <button className="btn-secondary" onClick={() => setConnectionModal(null)} style={{ flex: 1 }}>CANCELAR</button>
+                <button
+                  className="btn-primary"
+                  onClick={() => confirmConnection(document.getElementById('modal-username').value)}
+                  style={{ flex: 1 }}
+                >
+                  AUTENTICAR
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Notifications Layer */}
       <div className="notifications-container">
         {notifications.map(n => (
@@ -286,11 +401,11 @@ function App() {
           </div>
         </div>
 
-        <div className="user-profile-mini glass">
+        <div className="user-profile-mini glass" onClick={() => setActiveTab('perfil')} style={{ cursor: 'pointer' }}>
           <div className="mini-avatar neon-border"><User size={20} /></div>
           <div className="mini-info">
-            <span className="mini-name">Commander X</span>
-            <span className="mini-tier">Premium Tier</span>
+            <span className="mini-name">{user.name}</span>
+            <span className="mini-tier">{user.tier} Tier</span>
           </div>
         </div>
 
