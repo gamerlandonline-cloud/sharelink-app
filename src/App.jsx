@@ -12,7 +12,15 @@ import {
   Instagram,
   Activity,
   Zap,
-  CheckCircle2
+  CheckCircle2,
+  Lock,
+  History,
+  Users,
+  Video,
+  Monitor,
+  Cpu,
+  RefreshCw,
+  MessageSquare
 } from 'lucide-react'
 import './App.css'
 
@@ -146,19 +154,54 @@ function App() {
         return (
           <>
             <header className="hero-section">
-              <h1 className="neon-text">Multi-Broadcast Unity</h1>
-              <p>Potencialize o seu alcance. Partilhe a sua live em todas as redes com um clique.</p>
+              <div className="status-badge neon-border"><Video size={14} /> LIVE MONITOR ACTIVE</div>
+              <h1 className="neon-text">MISSION CONTROL</h1>
+              <p>StreamShare Unity Engine v3.0 - Quantum Sync Enabled</p>
             </header>
+
+            <div className="metrics-grid">
+              <div className="metric-card glass">
+                <Users size={20} color="var(--secondary-neon)" />
+                <div className="metric-info">
+                  <span className="metric-value">1,248</span>
+                  <span className="metric-label">Viewers</span>
+                </div>
+              </div>
+              <div className="metric-card glass">
+                <Activity size={20} color="#10b981" />
+                <div className="metric-info">
+                  <span className="metric-value">02:45:12</span>
+                  <span className="metric-label">Uptime</span>
+                </div>
+              </div>
+              <div className="metric-card glass">
+                <Zap size={20} color="#ef4444" />
+                <div className="metric-info">
+                  <span className="metric-value">0.02%</span>
+                  <span className="metric-label">Dropped</span>
+                </div>
+              </div>
+              <div className="metric-card glass">
+                <Cpu size={20} color="var(--primary-neon)" />
+                <div className="metric-info">
+                  <span className="metric-value">12%</span>
+                  <span className="metric-label">CPU Load</span>
+                </div>
+              </div>
+            </div>
 
             <section className="input-container glass" style={{ padding: '2rem' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-                <label style={{ fontSize: '0.9rem', color: 'var(--text-dim)', fontWeight: '500' }}>
-                  URL DA LIVE STREAM
-                </label>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <label style={{ fontSize: '0.8rem', color: 'var(--text-dim)', fontWeight: '600', letterSpacing: '1px' }}>
+                    BROADCAST SIGNAL SOURCE
+                  </label>
+                  <span style={{ fontSize: '0.7rem', color: 'var(--secondary-neon)' }}>Tier: Premium</span>
+                </div>
                 <input
                   type="text"
                   className="input-futuristic"
-                  placeholder="Ex: youtube.com/live/..."
+                  placeholder="Insert stream uplink URL..."
                   value={streamUrl}
                   onChange={(e) => setStreamUrl(e.target.value)}
                 />
@@ -167,13 +210,17 @@ function App() {
               <div className="preview-card glass">
                 {isValidUrl(streamUrl) ? (
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
-                    <CheckCircle2 color="var(--secondary-neon)" size={48} />
-                    <span>Link Detetado: {getHostname(streamUrl)}</span>
+                    <div className="pulse-ring">
+                      <CheckCircle2 color="var(--secondary-neon)" size={48} />
+                    </div>
+                    <span className="neon-text" style={{ fontSize: '0.9rem' }}>Uplink Established: {getHostname(streamUrl)}</span>
                   </div>
                 ) : (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <Zap size={24} className={streamUrl ? 'pulsate-red' : ''} />
-                    <span>{streamUrl ? 'URL Inválida (Introduza um link)' : 'A aguardar link da transmissão...'}</span>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
+                    <Monitor size={48} className={streamUrl ? 'pulsate-red' : 'dim-icon'} />
+                    <span style={{ fontSize: '0.85rem', opacity: 0.7 }}>
+                      {streamUrl ? 'SIGNAL ERROR - INVALID SOURCE' : 'AWAITING UPLINK SIGNAL...'}
+                    </span>
                   </div>
                 )}
               </div>
@@ -181,21 +228,33 @@ function App() {
 
             <section className="platforms-section">
               <div className="platforms-title">
-                <h2 style={{ fontSize: '1.2rem' }}>Plataformas Sincronizadas</h2>
-                <span>{platforms.filter(p => p.active).length} selecionadas</span>
+                <h2 style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <RefreshCw size={20} className={isBroadcasting ? 'spin' : ''} />
+                  Sync Nodes
+                </h2>
+                <span className="neon-text">{platforms.filter(p => p.active).length} ACTIVE</span>
               </div>
 
               <div className="platforms-grid">
                 {platforms.map(platform => (
                   <div
                     key={platform.id}
-                    className={`platform-card glass ${platform.connected ? 'connected' : ''} ${platform.active ? 'active' : ''}`}
+                    className={`platform-card net-card glass ${platform.connected ? 'connected' : ''} ${platform.active ? 'active' : ''}`}
                     onClick={() => platform.connected ? togglePlatform(platform.id) : connectPlatform(platform.id)}
                   >
-                    <platform.icon size={32} color={platform.active ? 'var(--primary-neon)' : 'white'} />
-                    <span style={{ fontSize: '0.85rem' }}>{platform.name}</span>
+                    <div className="platform-icon-wrapper">
+                      <platform.icon size={28} />
+                    </div>
+                    <div className="platform-details">
+                      <span className="platform-name">{platform.name}</span>
+                      <span className="platform-status">
+                        {platform.connected ? (platform.active ? 'SYNCHRONIZED' : 'STANDBY') : 'NODE OFFLINE'}
+                      </span>
+                    </div>
                     {!platform.connected && (
-                      <span className="connect-badge">Ligar</span>
+                      <div className="lock-overlay">
+                        <Lock size={14} />
+                      </div>
                     )}
                   </div>
                 ))}
@@ -219,13 +278,39 @@ function App() {
 
       {/* Sidebar */}
       <aside className="sidebar glass">
-        <div className="logo neon-text" onClick={() => setActiveTab('dashboard')} style={{ cursor: 'pointer' }}>STREAMSHARE</div>
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+        <div className="logo-container">
+          <div className="logo-icon neon-border"><Video size={24} /></div>
+          <div className="logo-text">
+            <span className="neon-text">STREAMSHARE</span>
+            <span className="logo-subtext">UNITY v3.0</span>
+          </div>
+        </div>
+
+        <div className="user-profile-mini glass">
+          <div className="mini-avatar neon-border"><User size={20} /></div>
+          <div className="mini-info">
+            <span className="mini-name">Commander X</span>
+            <span className="mini-tier">Premium Tier</span>
+          </div>
+        </div>
+
+        <nav className="nav-group">
+          <span className="nav-label">NAVIGATION</span>
           <a className={`nav-item ${activeTab === 'dashboard' ? 'active' : ''}`} onClick={() => setActiveTab('dashboard')}><LayoutDashboard size={20} /> Dashboard</a>
-          <a className={`nav-item ${activeTab === 'perfil' ? 'active' : ''}`} onClick={() => setActiveTab('perfil')}><User size={20} /> Perfil</a>
-          <a className={`nav-item ${activeTab === 'analiticas' ? 'active' : ''}`} onClick={() => setActiveTab('analiticas')}><Activity size={20} /> Analíticas</a>
-          <a className={`nav-item ${activeTab === 'definicoes' ? 'active' : ''}`} onClick={() => setActiveTab('definicoes')}><Settings size={20} /> Definições</a>
+          <a className={`nav-item ${activeTab === 'perfil' ? 'active' : ''}`} onClick={() => setActiveTab('perfil')}><Users size={20} /> Accounts</a>
+          <a className={`nav-item ${activeTab === 'analiticas' ? 'active' : ''}`} onClick={() => setActiveTab('analiticas')}><History size={20} /> History</a>
+          <a className={`nav-item ${activeTab === 'definicoes' ? 'active' : ''}`} onClick={() => setActiveTab('definicoes')}><Settings size={20} /> Settings</a>
         </nav>
+
+        <div className="usage-meter">
+          <div className="meter-label">
+            <span>Bandwidth Usage</span>
+            <span>85%</span>
+          </div>
+          <div className="meter-bar">
+            <div className="meter-fill" style={{ width: '85%' }}></div>
+          </div>
+        </div>
       </aside>
 
       {/* Main Content */}
